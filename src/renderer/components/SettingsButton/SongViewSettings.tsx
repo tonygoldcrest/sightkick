@@ -1,9 +1,22 @@
 import { ReactNode } from 'react';
-import { Button, Collapse, Divider, InputNumber, Switch } from 'antd';
+import {
+  Button,
+  Collapse,
+  ColorPicker,
+  Divider,
+  InputNumber,
+  Switch,
+} from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFilePdf, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import { GameMode, PLAYHEAD_STYLES } from '../../types';
 import { useSongViewSettings } from '../../context/SongViewSettingsContext';
+import {
+  DEFAULT_NOTE_COLORS,
+  NOTE_COLOR_CONTROLS,
+  useNoteColors,
+} from '../../context/NoteColorsContext';
+import { popoverStyles } from '../../overlayStyles';
 import { SettingLabel } from './SettingLabel';
 import { Tooltip } from '../Tooltip';
 import { SupportButton } from '../SupportButton/SupportButton';
@@ -47,7 +60,12 @@ export function SongViewSettings({
     stemDirection,
     setStemDirection,
   } = useSongViewSettings();
+  const { noteColors, setNoteColor, resetNoteColors } = useNoteColors();
   const { isDev } = useApp();
+  const isDefaultNoteColors = NOTE_COLOR_CONTROLS.every(
+    ({ key }) =>
+      noteColors[key].toLowerCase() === DEFAULT_NOTE_COLORS[key].toLowerCase(),
+  );
 
   return (
     <>
@@ -96,6 +114,53 @@ export function SongViewSettings({
         </>
       )}
 
+      {enableColors && (
+        <Collapse
+          size="small"
+          items={[
+            {
+              key: 'colors',
+              label: <span data-testid="colors-dropdown">Colors</span>,
+              children: (
+                <div className="flex flex-col gap-2" data-testid="note-colors">
+                  {NOTE_COLOR_CONTROLS.map(({ key, label }) => (
+                    <div
+                      key={key}
+                      className="flex items-center justify-between gap-3"
+                      data-testid={`note-color-${key}`}
+                    >
+                      <div className="text-sm text-text-muted whitespace-nowrap">
+                        {label}
+                      </div>
+
+                      <ColorPicker
+                        size="small"
+                        value={noteColors[key]}
+                        onChange={(color) =>
+                          setNoteColor(key, color.toHexString())
+                        }
+                        styles={{
+                          popupOverlayInner: popoverStyles.container,
+                        }}
+                      />
+                    </div>
+                  ))}
+
+                  <Button
+                    size="small"
+                    data-testid="reset-note-colors"
+                    disabled={isDefaultNoteColors}
+                    onClick={resetNoteColors}
+                  >
+                    Reset to defaults
+                  </Button>
+                </div>
+              ),
+            },
+          ]}
+        />
+      )}
+
       <Collapse
         size="small"
         items={[
@@ -116,6 +181,7 @@ export function SongViewSettings({
                     onChange={setEnableColors}
                   />
                 </div>
+
                 {isDev && (
                   <>
                     <Divider />

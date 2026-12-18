@@ -14,6 +14,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { useInput } from '../../context/InputContext';
 import { useSongViewSettings } from '../../context/SongViewSettingsContext';
+import { useNoteColors } from '../../context/NoteColorsContext';
 import { ClickControls } from '../../components/ClickControls';
 import { usePersisted } from '../../hooks/usePersisted';
 import { useSongLoader } from '../../hooks/useSongLoader';
@@ -47,6 +48,7 @@ export function SongView() {
     zoom,
     stemDirection,
   } = useSongViewSettings();
+  const { noteColors } = useNoteColors();
   const { notification, message } = App.useApp();
   const [scoreData, setScoreData] = useState<ScoreData>();
   const [isScoreModalOpen, setIsScoreModalOpen] = useState(false);
@@ -178,6 +180,7 @@ export function SongView() {
       artist: songData.artist,
       charter: songData.charter,
       vexflowContainer: vexflowContainerRef.current,
+      elementColors: noteColors,
     });
     const fileName = `${songData.name} - ${songData.artist}.pdf`.replace(
       /[/\\:*?"<>|]/g,
@@ -214,7 +217,7 @@ export function SongView() {
       }
     });
     window.electron.ipcRenderer.sendMessage('export-pdf', { html, fileName });
-  }, [vexflowContainerRef, songData, notification]);
+  }, [vexflowContainerRef, songData, notification, noteColors]);
   const {
     controlHandlers: practiceControlHandlers,
     focusIndex,

@@ -8,6 +8,7 @@ import { antdTheme } from '../antdTheme';
 import { AppProvider } from '../context/AppContext';
 import { InputProvider } from '../context/InputContext';
 import { SongViewSettingsProvider } from '../context/SongViewSettingsContext';
+import { NoteColorsProvider } from '../context/NoteColorsContext';
 import {
   installIpcMock,
   installLocalStorage,
@@ -200,15 +201,17 @@ export function setupSongView({
           <AppProvider>
             <InputProvider>
               <SongViewSettingsProvider>
-                <MemoryRouter initialEntries={[route]}>
-                  <Routes>
-                    <Route
-                      path="/"
-                      element={<div data-testid="song-list-stub" />}
-                    />
-                    <Route path=":id" element={children} />
-                  </Routes>
-                </MemoryRouter>
+                <NoteColorsProvider>
+                  <MemoryRouter initialEntries={[route]}>
+                    <Routes>
+                      <Route
+                        path="/"
+                        element={<div data-testid="song-list-stub" />}
+                      />
+                      <Route path=":id" element={children} />
+                    </Routes>
+                  </MemoryRouter>
+                </NoteColorsProvider>
               </SongViewSettingsProvider>
             </InputProvider>
           </AppProvider>

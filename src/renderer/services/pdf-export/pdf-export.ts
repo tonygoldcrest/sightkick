@@ -8,8 +8,10 @@ import {
 
 const html = String.raw;
 
-export function drumColorCss(): string {
-  const rules = Object.entries(ELEMENT_COLOR).map(
+export function drumColorCss(
+  elementColors: Record<string, string> = ELEMENT_COLOR,
+): string {
+  const rules = Object.entries(elementColors).map(
     ([element, color]) =>
       `.vf-note-${element}, .vf-accent-${element} { fill: ${color}; }`,
   );
@@ -66,6 +68,7 @@ export function buildSheetPdfHtml({
   artist,
   charter,
   vexflowContainer,
+  elementColors,
 }: SheetPdfParams): string {
   return html`<!doctype html>
     <html>
@@ -114,7 +117,7 @@ export function buildSheetPdfHtml({
             height: auto;
             overflow: visible;
           }
-          ${drumColorCss()}
+          ${drumColorCss(elementColors)}
         </style>
       </head>
       <body>

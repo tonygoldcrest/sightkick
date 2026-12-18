@@ -23,69 +23,99 @@
 }
 
 .vf-note-kick {
-  fill: var(--color-orange);
+  fill: var(--color-kick);
 
   & path {
-    stroke: var(--color-orange-dark);
+    stroke: var(--color-kick-dark);
   }
 }
 
 .vf-note-snare {
-  fill: var(--color-red);
+  fill: var(--color-snare);
 
   & path {
-    stroke: var(--color-red-dark);
+    stroke: var(--color-snare-dark);
   }
 }
 
-.vf-note-hihat,
+.vf-note-hihat {
+  fill: var(--color-hihat);
+
+  & path {
+    stroke: var(--color-hihat-dark);
+  }
+}
+
 .vf-note-tom1 {
-  fill: var(--color-yellow);
+  fill: var(--color-tom1);
 
   & path {
-    stroke: var(--color-yellow-dark);
+    stroke: var(--color-tom1-dark);
   }
 }
 
-.vf-note-ride,
+.vf-note-ride {
+  fill: var(--color-ride);
+
+  & path {
+    stroke: var(--color-ride-dark);
+  }
+}
+
 .vf-note-tom2 {
-  fill: var(--color-blue);
+  fill: var(--color-tom2);
 
   & path {
-    stroke: var(--color-blue-dark);
+    stroke: var(--color-tom2-dark);
   }
 }
 
-.vf-note-crash,
-.vf-note-tom3 {
-  fill: var(--color-green);
+.vf-note-crash {
+  fill: var(--color-crash);
 
   & path {
-    stroke: var(--color-green-dark);
+    stroke: var(--color-crash-dark);
+  }
+}
+
+.vf-note-tom3 {
+  fill: var(--color-tom3);
+
+  & path {
+    stroke: var(--color-tom3-dark);
   }
 }
 
 .vf-accent-kick {
-  fill: var(--color-orange);
+  fill: var(--color-kick);
 }
 
 .vf-accent-snare {
-  fill: var(--color-red);
+  fill: var(--color-snare);
 }
 
-.vf-accent-hihat,
+.vf-accent-hihat {
+  fill: var(--color-hihat);
+}
+
 .vf-accent-tom1 {
-  fill: var(--color-yellow);
+  fill: var(--color-tom1);
 }
 
-.vf-accent-ride,
+.vf-accent-ride {
+  fill: var(--color-ride);
+}
+
 .vf-accent-tom2 {
-  fill: var(--color-blue);
+  fill: var(--color-tom2);
 }
 
-.vf-accent-crash,
+.vf-accent-crash {
+  fill: var(--color-crash);
+}
+
 .vf-accent-tom3 {
-  fill: var(--color-green);
+  fill: var(--color-tom3);
 }
 
 .vf-accent-uncolored {

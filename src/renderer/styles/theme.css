@@ -9,6 +9,7 @@
   --color-divider: rgba(255, 255, 255, 0.05);
   --color-fill: rgba(255, 255, 255, 0.04);
   --color-fill-strong: rgba(255, 255, 255, 0.1);
+  --color-danger: #c62828;
 
   --color-text: #f2ede1;
   --color-text-body: #e6e0d3;

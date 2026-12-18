@@ -860,15 +860,17 @@ describe('the reference legend', () => {
 
     await view.loadSong();
 
-    expect(screen.getByText('Snare')).toBeInTheDocument();
-    expect(screen.getByText('Kick')).toBeInTheDocument();
+    const legend = screen.getByTestId('reference-legend');
+
+    expect(within(legend).getByText('Snare')).toBeInTheDocument();
+    expect(within(legend).getByText('Kick')).toBeInTheDocument();
 
     view.openSettings();
     view.openMoreSettings();
     view.toggleSetting('reference');
 
     await waitFor(() => {
-      expect(screen.queryByText('Snare')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('reference-legend')).not.toBeInTheDocument();
     });
   });
 });

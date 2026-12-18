@@ -3,4 +3,5 @@ export interface SheetPdfParams {
   artist: string;
   charter: string;
   vexflowContainer: HTMLElement;
+  elementColors?: Record<string, string>;
 }
