@@ -4302,6 +4302,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@xmldom/xmldom@npm:^0.9.12":
+  version: 0.9.12
+  resolution: "@xmldom/xmldom@npm:0.9.12"
+  checksum: 10c0/0a9ef38e203213717dde8d16c62743c26c37eb4195aeb4f286550a0aec2145c063a6c3633f253c29f75202f922d7c961d1acaad4dd93e5db1ef05c813354d178
+  languageName: node
+  linkType: hard
+
 "abbrev@npm:^4.0.0":
   version: 4.0.0
   resolution: "abbrev@npm:4.0.0"
@@ -4849,13 +4856,6 @@ __metadata:
   version: 1.0.0
   resolution: "async-generator-function@npm:1.0.0"
   checksum: 10c0/2c50ef856c543ad500d8d8777d347e3c1ba623b93e99c9263ecc5f965c1b12d2a140e2ab6e43c3d0b85366110696f28114649411cbcd10b452a92a2318394186
-  languageName: node
-  linkType: hard
-
-"async@npm:^0.2.9":
-  version: 0.2.10
-  resolution: "async@npm:0.2.10"
-  checksum: 10c0/714d284dc6c3ae59f3e8b347083e32c7657ba4ffc4ff945eb152ad4fb08def27e768992fcd4d9fd3b411c6b42f1541862ac917446bf2a1acfa0f302d1001f7d2
   languageName: node
   linkType: hard
 
@@ -5894,13 +5894,6 @@ __metadata:
   version: 16.6.1
   resolution: "dotenv@npm:16.6.1"
   checksum: 10c0/15ce56608326ea0d1d9414a5c8ee6dcf0fffc79d2c16422b4ac2268e7e2d76ff5a572d37ffe747c377de12005f14b3cc22361e79fc7f1061cce81f77d2c973dc
-  languageName: node
-  linkType: hard
-
-"dsp.js@git+https://git@github.com/corbanbrook/dsp.js.git":
-  version: 1.0.0
-  resolution: "dsp.js@https://git@github.com/corbanbrook/dsp.js.git#commit=219600bb0346ee9a00686c9875c81123e2d8780e"
-  checksum: 10c0/ee49d37dcf9116e8496176dba7f4c698fef7ac9d2dd4058a263b3050517d376ab6c2ca3ac5fb11b9e061d7122018b81f8c47b5d04bcb8275f9d0f098cda634b0
   languageName: node
   linkType: hard
 
@@ -7411,17 +7404,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"exifreader@npm:^4.23.2":
-  version: 4.45.0
-  resolution: "exifreader@npm:4.45.0"
+"exifreader@npm:^4.54.0":
+  version: 4.58.0
+  resolution: "exifreader@npm:4.58.0"
   dependencies:
-    "@xmldom/xmldom": "npm:^0.9.10"
+    "@xmldom/xmldom": "npm:^0.9.12"
   dependenciesMeta:
     "@xmldom/xmldom":
       optional: true
   bin:
     exifreader: bin/cli.js
-  checksum: 10c0/abed397265428dfd6d0665e291451067ef748532f31039f357947c94f32cc06ab406807191bab13bd87740d8c5d04b2f3ef1356c281b2dcc36aae5e6e0fd8e6d
+  checksum: 10c0/c65ce18fe1afb45cef927360f892efb6e1c9abfb7279153dd388c0f03cd5ff97d61f5fda9d513ba9eb0a1701f62303c6d757bdb6e3d391c60b647fbf153d8849
   languageName: node
   linkType: hard
 
@@ -7568,16 +7561,6 @@ __metadata:
   version: 3.4.2
   resolution: "flatted@npm:3.4.2"
   checksum: 10c0/a65b67aae7172d6cdf63691be7de6c5cd5adbdfdfe2e9da1a09b617c9512ed794037741ee53d93114276bff3f93cd3b0d97d54f9b316e1e4885dde6e9ffdf7ed
-  languageName: node
-  linkType: hard
-
-"fluent-ffmpeg@npm:^2.1.2":
-  version: 2.1.3
-  resolution: "fluent-ffmpeg@npm:2.1.3"
-  dependencies:
-    async: "npm:^0.2.9"
-    which: "npm:^1.1.1"
-  checksum: 10c0/0397379ec3237c10b2389edeef26fdaf93f36d1b20b0f28f8945fe6d9121dcee9b0c615bf7d44edb7abd37233e0d24f0db39389668d3c86a1a2a0d59e3f4457b
   languageName: node
   linkType: hard
 
@@ -9399,7 +9382,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lodash@npm:^4.17.15, lodash@npm:^4.17.21":
+"lodash@npm:^4.17.15, lodash@npm:^4.18.0":
   version: 4.18.1
   resolution: "lodash@npm:4.18.1"
   checksum: 10c0/757228fc68805c59789e82185135cf85f05d0b2d3d54631d680ca79ec21944ec8314d4533639a14b8bcfbd97a517e78960933041a5af17ecb693ec6eecb99a27
@@ -11366,22 +11349,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"scan-chart@npm:^8.0.1":
-  version: 8.0.1
-  resolution: "scan-chart@npm:8.0.1"
+"scan-chart@npm:^8.0.3":
+  version: 8.0.3
+  resolution: "scan-chart@npm:8.0.3"
   dependencies:
     "@noble/hashes": "npm:^1.4.0"
     bottleneck: "npm:^2.19.5"
-    exifreader: "npm:^4.23.2"
-    fluent-ffmpeg: "npm:^2.1.2"
+    exifreader: "npm:^4.54.0"
     js-md5: "npm:^0.8.3"
-    lodash: "npm:^4.17.21"
+    lodash: "npm:^4.18.0"
     midi-file: "npm:^1.2.4"
     rfc4648: "npm:^1.5.3"
     sanitize-filename: "npm:^1.6.3"
-    stream-audio-fingerprint: "git+https://github.com/Geomitron/stream-audio-fingerprint.git"
-    workerpool: "npm:^6.4.0"
-  checksum: 10c0/a3346f2177e9e5f2fb949b7c00bc5670e4d6e8379644333dade2b3e5fd8e0785aaf6bc6fbf3905ffc72c6e5fe8f4aa95434b257a6880421417e87db13252e125
+  checksum: 10c0/6b024c0b663fdf2233e0c916cda0f98a140a6b13577d76687401edae7844d66222e5aabce05ae521d372c8a3441632cc0d3fffed7418e77ddc7c9e3133f9ea55
   languageName: node
   linkType: hard
 
@@ -11677,7 +11657,7 @@ __metadata:
     react-dom: "npm:^19.0.0"
     react-router-dom: "npm:^7.18.1"
     sass: "npm:^1.67.0"
-    scan-chart: "npm:^8.0.1"
+    scan-chart: "npm:^8.0.3"
     storybook: "npm:^10.0.0"
     tailwind-merge: "npm:^3.6.0"
     tailwindcss: "npm:^4.3.1"
@@ -11831,15 +11811,6 @@ __metadata:
   bin:
     storybook: ./dist/bin/dispatcher.js
   checksum: 10c0/d7083bee31a1e43aa88e198f5d833d249c14ac9ea01bb767f4dce8cb3264ea8bb970ca5428728f67fefba0daf1223b90a0edf790e8b028c4989e15f2df979159
-  languageName: node
-  linkType: hard
-
-"stream-audio-fingerprint@git+https://github.com/Geomitron/stream-audio-fingerprint.git":
-  version: 1.0.4
-  resolution: "stream-audio-fingerprint@https://github.com/Geomitron/stream-audio-fingerprint.git#commit=197e8a7ff60165b18bf1debc23dab4814996a20d"
-  dependencies:
-    dsp.js: "git+https://git@github.com/corbanbrook/dsp.js.git"
-  checksum: 10c0/6327a2cbf4113228a5f748201f08ac9c2d8a72556c97b5093c7e10cf00dabb9527317ec653f4ebee8ac930a5ef438ca6e8ef7a4edb23dc0324fe8ec95c917a24
   languageName: node
   linkType: hard
 
@@ -13180,17 +13151,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"which@npm:^1.1.1":
-  version: 1.3.1
-  resolution: "which@npm:1.3.1"
-  dependencies:
-    isexe: "npm:^2.0.0"
-  bin:
-    which: ./bin/which
-  checksum: 10c0/e945a8b6bbf6821aaaef7f6e0c309d4b615ef35699576d5489b4261da9539f70393c6b2ce700ee4321c18f914ebe5644bc4631b15466ffbaad37d83151f6af59
-  languageName: node
-  linkType: hard
-
 "which@npm:^2.0.1":
   version: 2.0.2
   resolution: "which@npm:2.0.2"
@@ -13244,13 +13204,6 @@ __metadata:
   bin:
     why-is-node-running: cli.js
   checksum: 10c0/1cde0b01b827d2cf4cb11db962f3958b9175d5d9e7ac7361d1a7b0e2dc6069a263e69118bd974c4f6d0a890ef4eedfe34cf3d5167ec14203dbc9a18620537054
-  languageName: node
-  linkType: hard
-
-"workerpool@npm:^6.4.0":
-  version: 6.5.1
-  resolution: "workerpool@npm:6.5.1"
-  checksum: 10c0/58e8e969782292cb3a7bfba823f1179a7615250a0cefb4841d5166234db1880a3d0fe83a31dd8d648329ec92c2d0cd1890ad9ec9e53674bb36ca43e9753cdeac
   languageName: node
   linkType: hard
 
