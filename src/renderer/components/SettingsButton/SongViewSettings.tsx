@@ -59,6 +59,8 @@ export function SongViewSettings({
     setZoom,
     stemDirection,
     setStemDirection,
+    autoPlayPerform,
+    setAutoPlayPerform,
   } = useSongViewSettings();
   const { noteColors, setNoteColor, resetNoteColors } = useNoteColors();
   const { isDev } = useApp();
@@ -246,6 +248,21 @@ export function SongViewSettings({
                     data-testid="setting-count-in"
                     checked={countIn}
                     onChange={setCountIn}
+                  />
+                </div>
+
+                <Divider />
+
+                <div className="flex items-center justify-between gap-3">
+                  <SettingLabel
+                    label="Auto-play in perform mode"
+                    tooltip="Start playing automatically when you open a song in Perform mode."
+                  />
+                  <Switch
+                    size="small"
+                    data-testid="setting-auto-play-perform"
+                    checked={autoPlayPerform}
+                    onChange={setAutoPlayPerform}
                   />
                 </div>
 

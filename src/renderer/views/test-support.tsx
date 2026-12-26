@@ -161,6 +161,10 @@ function shimSvgBBox() {
 
 function seedSettings(settings: Record<string, unknown>) {
   Object.entries(settings).forEach(([key, value]) => {
+    if (value === undefined) {
+      return;
+    }
+
     window.localStorage.setItem(`settings.${key}`, JSON.stringify(value));
   });
 }
@@ -185,6 +189,10 @@ export function setupSongView({
   const audio = installWebAudio();
 
   installFetchByByteLength(() => 4);
+
+  if (!settings || !('autoPlayPerform' in settings)) {
+    window.localStorage.setItem('settings.autoPlayPerform', 'false');
+  }
 
   if (settings) {
     seedSettings(settings);

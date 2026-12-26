@@ -224,6 +224,63 @@ describe('sheet appearance', () => {
   });
 });
 
+describe('auto-play in perform mode', () => {
+  it('starts playback automatically by default when opening a song in perform mode', async () => {
+    const view = setupSongView({
+      settings: { countIn: false, autoPlayPerform: undefined },
+    });
+
+    await view.loadSong();
+
+    await waitFor(() => {
+      expect(view.startedSources().length).toBeGreaterThan(0);
+    });
+  });
+
+  it('does not re-trigger auto-play after pausing', async () => {
+    const view = setupSongView({
+      settings: { countIn: false, autoPlayPerform: true },
+    });
+
+    await view.loadSong();
+
+    await waitFor(() => {
+      expect(view.startedSources().length).toBeGreaterThan(0);
+    });
+
+    view.clickPlay();
+    expect(view.audio.state).toBe('suspended');
+  });
+
+  it('does not auto-play in practice mode even when enabled', async () => {
+    const view = setupSongView({
+      route: '/song-1?gameMode=practice',
+      settings: { countIn: false, autoPlayPerform: true },
+    });
+
+    await view.loadSong();
+
+    expect(view.startedSources()).toHaveLength(0);
+  });
+
+  it('does not auto-play when toggled off in more settings and persists the preference', async () => {
+    const view = setupSongView({
+      settings: { countIn: false, autoPlayPerform: false },
+    });
+
+    await view.loadSong();
+
+    expect(view.startedSources()).toHaveLength(0);
+
+    view.openSettings();
+    view.openMoreSettings();
+    view.toggleSetting('auto-play-perform');
+
+    expect(localStorage.getItem('settings.autoPlayPerform')).toBe('true');
+    expect(view.startedSources()).toHaveLength(0);
+  });
+});
+
 describe('drumming and scoring', () => {
   it('persists a high score after a hit lands on a charted note', async () => {
     const view = setupSongView({

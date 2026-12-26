@@ -47,6 +47,7 @@ export function SongView() {
     showReference,
     zoom,
     stemDirection,
+    autoPlayPerform,
   } = useSongViewSettings();
   const { noteColors } = useNoteColors();
   const { notification, message } = App.useApp();
@@ -54,6 +55,7 @@ export function SongView() {
   const [isScoreModalOpen, setIsScoreModalOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const exportPdfOffRef = useRef<(() => void) | undefined>(undefined);
+  const hasAutoPlayedRef = useRef(false);
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const gameMode = useMemo<GameMode | undefined>(() => {
@@ -300,6 +302,28 @@ export function SongView() {
       setEngineMasterVolume(masterVolume / 100);
     }
   }, [setEngineMasterVolume, masterVolume, isReady]);
+
+  useEffect(() => {
+    hasAutoPlayedRef.current = false;
+  }, [id]);
+
+  useEffect(() => {
+    if (
+      hasAutoPlayedRef.current ||
+      isLoading ||
+      !chart ||
+      !engine ||
+      !isReady
+    ) {
+      return;
+    }
+
+    hasAutoPlayedRef.current = true;
+
+    if (autoPlayPerform && gameMode !== 'practice') {
+      play();
+    }
+  }, [autoPlayPerform, gameMode, isLoading, chart, engine, isReady, play]);
 
   return (
     <Layout className="h-full pointer-events-auto">
