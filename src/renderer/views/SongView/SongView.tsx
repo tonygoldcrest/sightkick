@@ -312,6 +312,7 @@ export function SongView() {
       hasAutoPlayedRef.current ||
       isLoading ||
       !chart ||
+      !parsedMidi ||
       !engine ||
       !isReady
     ) {
@@ -323,7 +324,16 @@ export function SongView() {
     if (autoPlayPerform && gameMode !== 'practice') {
       play();
     }
-  }, [autoPlayPerform, gameMode, isLoading, chart, engine, isReady, play]);
+  }, [
+    autoPlayPerform,
+    gameMode,
+    isLoading,
+    chart,
+    parsedMidi,
+    engine,
+    isReady,
+    play,
+  ]);
 
   return (
     <Layout className="h-full pointer-events-auto">
@@ -352,7 +362,11 @@ export function SongView() {
 
         <Button
           type="primary"
-          icon={<FontAwesomeIcon icon={isPlaying ? faPause : faPlay} />}
+          icon={
+            <FontAwesomeIcon
+              icon={isPlaying || isCounting ? faPause : faPlay}
+            />
+          }
           loading={audioLoading}
           data-testid="play-toggle"
           onClick={() => {

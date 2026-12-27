@@ -225,6 +225,36 @@ describe('sheet appearance', () => {
 });
 
 describe('auto-play in perform mode', () => {
+  it('shows the pause icon during the automatic count-in', async () => {
+    vi.useFakeTimers();
+
+    try {
+      const view = setupSongView({
+        settings: { autoPlayPerform: true },
+      });
+
+      await view.loadSong();
+
+      expect(screen.getByText('1')).toBeInTheDocument();
+      expect(
+        screen.getByTestId('play-toggle').querySelector('svg'),
+      ).toHaveAttribute('data-icon', 'pause');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not auto-play when the drum chart cannot be parsed', async () => {
+    const view = setupSongView({
+      settings: { countIn: false, autoPlayPerform: true },
+    });
+
+    await view.loadSong(makeSong(), GUITAR_ONLY_CHART);
+
+    expect(screen.getByText('Chart parse failed')).toBeInTheDocument();
+    expect(view.startedSources()).toHaveLength(0);
+  });
+
   it('starts playback automatically by default when opening a song in perform mode', async () => {
     const view = setupSongView({
       settings: { countIn: false, autoPlayPerform: undefined },
