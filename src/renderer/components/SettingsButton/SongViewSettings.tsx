@@ -261,6 +261,7 @@ export function SongViewSettings({
                   <Switch
                     size="small"
                     data-testid="setting-auto-play-perform"
+                    aria-label="Auto-play in perform mode"
                     checked={autoPlayPerform}
                     onChange={setAutoPlayPerform}
                   />

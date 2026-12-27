@@ -55,7 +55,7 @@ export function SongView() {
   const [isScoreModalOpen, setIsScoreModalOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const exportPdfOffRef = useRef<(() => void) | undefined>(undefined);
-  const hasAutoPlayedRef = useRef(false);
+  const autoPlayedEngineRef = useRef<unknown>(undefined);
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const gameMode = useMemo<GameMode | undefined>(() => {
@@ -304,12 +304,12 @@ export function SongView() {
   }, [setEngineMasterVolume, masterVolume, isReady]);
 
   useEffect(() => {
-    hasAutoPlayedRef.current = false;
+    autoPlayedEngineRef.current = undefined;
   }, [id]);
 
   useEffect(() => {
     if (
-      hasAutoPlayedRef.current ||
+      autoPlayedEngineRef.current === engine ||
       isLoading ||
       !chart ||
       !parsedMidi ||
@@ -319,7 +319,7 @@ export function SongView() {
       return;
     }
 
-    hasAutoPlayedRef.current = true;
+    autoPlayedEngineRef.current = engine;
 
     if (autoPlayPerform && gameMode !== 'practice') {
       play();
