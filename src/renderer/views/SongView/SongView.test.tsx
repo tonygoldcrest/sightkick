@@ -255,16 +255,14 @@ describe('auto-play in perform mode', () => {
     expect(view.startedSources()).toHaveLength(0);
   });
 
-  it('starts playback automatically by default when opening a song in perform mode', async () => {
+  it('does not start playback automatically by default when opening a song in perform mode', async () => {
     const view = setupSongView({
       settings: { countIn: false, autoPlayPerform: undefined },
     });
 
     await view.loadSong();
 
-    await waitFor(() => {
-      expect(view.startedSources().length).toBeGreaterThan(0);
-    });
+    expect(view.startedSources()).toHaveLength(0);
   });
 
   it('starts the count-in automatically before the song when enabled', async () => {
