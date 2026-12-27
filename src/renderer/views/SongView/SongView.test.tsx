@@ -237,6 +237,33 @@ describe('auto-play in perform mode', () => {
     });
   });
 
+  it('starts the count-in automatically before the song when enabled', async () => {
+    vi.useFakeTimers();
+
+    try {
+      const view = setupSongView({
+        settings: { autoPlayPerform: true },
+      });
+
+      await view.loadSong();
+
+      expect(screen.getByText('1')).toBeInTheDocument();
+
+      const scheduled = view.audio.bufferSources.flatMap((s) => s.starts);
+
+      expect(
+        scheduled.some((start) => start.at === COUNT_IN_BEATS * BEAT_SECONDS),
+      ).toBe(true);
+
+      await view.completeCountIn();
+
+      expect(screen.queryByText('1')).not.toBeInTheDocument();
+      expect(view.startedSources().length).toBeGreaterThan(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('does not re-trigger auto-play after pausing', async () => {
     const view = setupSongView({
       settings: { countIn: false, autoPlayPerform: true },
