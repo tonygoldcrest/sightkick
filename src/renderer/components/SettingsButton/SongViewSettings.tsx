@@ -255,13 +255,13 @@ export function SongViewSettings({
 
                 <div className="flex items-center justify-between gap-3">
                   <SettingLabel
-                    label="Auto-play in perform mode"
-                    tooltip="Start playing automatically when you open a song in Perform mode."
+                    label="Auto-play when performing"
+                    tooltip="Start playing automatically when you open a song while performing."
                   />
                   <Switch
                     size="small"
                     data-testid="setting-auto-play-perform"
-                    aria-label="Auto-play in perform mode"
+                    aria-label="Auto-play when performing"
                     checked={autoPlayPerform}
                     onChange={setAutoPlayPerform}
                   />
