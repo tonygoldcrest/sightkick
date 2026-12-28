@@ -33,6 +33,7 @@ import { buildSheetPdfHtml } from '../../services/pdf-export';
 import { serializeMeasureToDsl } from '../../components/SheetMusic';
 import { AudioVolume } from '../../components/AudioVolume';
 import { GameMode } from '../../types';
+import { Engine } from '../../services/engine';
 import { resolveModePolicy } from '../../modes';
 
 export function SongView() {
@@ -55,7 +56,7 @@ export function SongView() {
   const [isScoreModalOpen, setIsScoreModalOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const exportPdfOffRef = useRef<(() => void) | undefined>(undefined);
-  const autoPlayedEngineRef = useRef<unknown>(undefined);
+  const autoPlayedEngineRef = useRef<Engine | undefined>(undefined);
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const gameMode = useMemo<GameMode | undefined>(() => {
@@ -302,10 +303,6 @@ export function SongView() {
       setEngineMasterVolume(masterVolume / 100);
     }
   }, [setEngineMasterVolume, masterVolume, isReady]);
-
-  useEffect(() => {
-    autoPlayedEngineRef.current = undefined;
-  }, [id]);
 
   useEffect(() => {
     if (
