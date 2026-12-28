@@ -21,6 +21,7 @@ import {
 import { ChartParser } from './parser';
 import { Measure, RenderData } from './types';
 import { KEY_TO_ELEMENT } from './constants';
+import { getMeasureCounts } from './counts';
 import { StemDirection } from '../renderer/types';
 
 export interface SheetMusicColors {
@@ -37,6 +38,13 @@ const UNCOLORED_NOTE_CLASS = 'vf-note-uncolored';
 const UNCOLORED_ACCENT_CLASS = 'vf-accent-uncolored';
 const REST_NOTE_CLASS = 'vf-note-rest';
 const REST_KEY = 'b/4';
+const COUNT_CLASS = 'vf-count';
+const COUNT_FONT_SIZE = 13;
+const COUNT_ROW_HEIGHT = 30;
+// How far below the bottom staff line counts sit, clear of downward stems.
+const COUNT_GAP_STEMS_DOWN = 64;
+const COUNT_GAP_STEMS_UP = 34;
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const ACCENT_SCALE = Flow.NOTATION_FONT_SCALE;
 const ACCENT_SCALE_RIGHT = Flow.NOTATION_FONT_SCALE * 0.8;
 
@@ -48,6 +56,7 @@ export function renderMusic(
   enableColors: boolean = false,
   showTempo: boolean = true,
   stemDirection: StemDirection = -1,
+  showCounts: boolean = false,
 ): RenderData[] {
   if (!container) {
     return [];
@@ -56,7 +65,8 @@ export function renderMusic(
   container.replaceChildren();
 
   const lineHeight =
-    showBarNumbers || (stemDirection === 1 && showTempo) ? 180 : 130;
+    (showBarNumbers || (stemDirection === 1 && showTempo) ? 180 : 130) +
+    (showCounts ? COUNT_ROW_HEIGHT : 0);
   const renderData: RenderData[] = [];
   const widths = song.measures.map((measure) =>
     requiredMeasureWidth(measure, showTempo, stemDirection),
@@ -107,6 +117,7 @@ export function renderMusic(
         showTempo,
         colors,
         stemDirection,
+        showCounts,
       );
 
       renderData[index] = { measure, stave, renderedNotes, yOffset };
@@ -421,6 +432,78 @@ function drawAccents(
   context.restore();
 }
 
+/**
+ * Where each count goes: under its note, or for a beat inside a longer note or
+ * rest, proportionally between the symbols on either side.
+ */
+function countPositioner(
+  stave: Stave,
+  measure: Measure,
+  staveNotes: StaveNote[],
+) {
+  const isMeasureRest = measure.notes.every((note) => note.isRest);
+  const anchors = isMeasureRest
+    ? [{ tick: measure.startTick, x: stave.getNoteStartX() }]
+    : staveNotes.map((staveNote, index) => ({
+        tick: measure.notes[index].tick,
+        x: (staveNote.getNoteHeadBeginX() + staveNote.getNoteHeadEndX()) / 2,
+      }));
+
+  anchors.push({
+    tick: measure.endTick,
+    x: stave.getX() + stave.getWidth(),
+  });
+
+  return (tick: number) => {
+    const nextIndex = anchors.findIndex((anchor) => anchor.tick > tick);
+    const next = anchors[nextIndex];
+    const previous = anchors[Math.max(0, nextIndex - 1)];
+
+    if (next.tick === previous.tick) {
+      return previous.x;
+    }
+
+    return (
+      previous.x +
+      ((tick - previous.tick) / (next.tick - previous.tick)) *
+        (next.x - previous.x)
+    );
+  };
+}
+
+function drawCounts(
+  context: RenderContext,
+  stave: Stave,
+  measure: Measure,
+  staveNotes: StaveNote[],
+  colors: SheetMusicColors,
+  stemDirection: StemDirection,
+) {
+  const y =
+    stave.getYForLine(stave.getNumLines() - 1) +
+    (stemDirection === 1 ? COUNT_GAP_STEMS_UP : COUNT_GAP_STEMS_DOWN);
+  const xAt = countPositioner(stave, measure, staveNotes);
+  const group = context.openGroup('counts') as SVGGElement;
+
+  getMeasureCounts(measure).forEach(({ tick, label, isHit }) => {
+    const text = document.createElementNS(SVG_NAMESPACE, 'text');
+
+    text.textContent = label;
+    text.classList.add(COUNT_CLASS);
+    text.setAttribute('x', `${xAt(tick)}`);
+    text.setAttribute('y', `${y}`);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('font-family', 'sans-serif');
+    text.setAttribute('font-size', `${COUNT_FONT_SIZE}`);
+    text.setAttribute('font-weight', isHit ? 'bold' : 'normal');
+    text.setAttribute('fill', isHit ? colors.note : colors.stave);
+    text.setAttribute('stroke', 'none');
+    group.appendChild(text);
+  });
+
+  context.closeGroup();
+}
+
 function renderMeasure(
   context: RenderContext,
   measure: Measure,
@@ -434,6 +517,7 @@ function renderMeasure(
   showTempo: boolean,
   colors: SheetMusicColors,
   stemDirection: StemDirection,
+  showCounts: boolean,
 ) {
   const stave = new Stave(xOffset, yOffset, width);
   const textYOffset = stemDirection === 1 ? -45 : 0;
@@ -496,6 +580,10 @@ function renderMeasure(
     colors.note,
     stemDirection,
   );
+
+  if (showCounts) {
+    drawCounts(context, stave, measure, staveNotes, colors, stemDirection);
+  }
 
   const renderedNotes = staveNotes.map((staveNote, i) => ({
     tick: measure.notes[i].tick,

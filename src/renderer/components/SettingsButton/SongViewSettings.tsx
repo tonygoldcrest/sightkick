@@ -51,6 +51,8 @@ export function SongViewSettings({
     setShowBarNumbers,
     showTempo,
     setShowTempo,
+    showCounts,
+    setShowCounts,
     showReference,
     setShowReference,
     countIn,
@@ -214,6 +216,22 @@ export function SongViewSettings({
                     data-testid="setting-tempo"
                     checked={showTempo}
                     onChange={setShowTempo}
+                  />
+                </div>
+
+                <Divider />
+
+                <div className="flex items-center justify-between gap-3">
+                  <SettingLabel
+                    label="Show counts"
+                    tooltip="Write the count (1 e & a) under the notes so you can say it as you play."
+                  />
+                  <Switch
+                    size="small"
+                    data-testid="setting-counts"
+                    aria-label="Show counts"
+                    checked={showCounts}
+                    onChange={setShowCounts}
                   />
                 </div>
 

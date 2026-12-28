@@ -458,3 +458,57 @@ describe('packRows', () => {
     expect(packRows([100, 100, 100])).toEqual([[0, 1], [2]]);
   });
 });
+
+describe('counts', () => {
+  const draw = (notes: Note[], showCounts?: boolean) => {
+    const div = container();
+    const [data] = renderMusic(
+      div,
+      song([measure(notes)]),
+      COLORS,
+      false,
+      false,
+      false,
+      -1,
+      showCounts,
+    );
+
+    return { data, texts: Array.from(div.querySelectorAll('.vf-count')) };
+  };
+
+  it('draws none unless asked', () => {
+    expect(draw(quarters).texts).toHaveLength(0);
+  });
+
+  it('writes each count centered under its note', () => {
+    const { data, texts } = draw(quarters, true);
+
+    expect(texts.map((text) => text.textContent)).toEqual(['1', '2', '3', '4']);
+    texts.forEach((text, index) => {
+      const { note: staveNote } = data.renderedNotes[index];
+
+      expect(Number(text.getAttribute('x'))).toBeCloseTo(
+        (staveNote.getNoteHeadBeginX() + staveNote.getNoteHeadEndX()) / 2,
+      );
+    });
+  });
+
+  it('mutes the beats nothing is played on and keeps them in order', () => {
+    const { texts } = draw(
+      [
+        note({ tick: 0, duration: 'h' }),
+        note({ tick: 384, duration: 'h', isRest: true, notes: ['b/4'] }),
+      ],
+      true,
+    );
+    const xs = texts.map((text) => Number(text.getAttribute('x')));
+
+    expect(texts.map((text) => text.getAttribute('fill'))).toEqual([
+      COLORS.note,
+      COLORS.stave,
+      COLORS.stave,
+      COLORS.stave,
+    ]);
+    expect(xs).toEqual([...xs].sort((a, b) => a - b));
+  });
+});
