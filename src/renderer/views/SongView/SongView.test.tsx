@@ -224,6 +224,118 @@ describe('sheet appearance', () => {
   });
 });
 
+describe('auto-play in perform mode', () => {
+  it('shows the pause icon during the automatic count-in', async () => {
+    vi.useFakeTimers();
+
+    try {
+      const view = setupSongView({
+        settings: { autoPlayPerform: true },
+      });
+
+      await view.loadSong();
+
+      expect(screen.getByText('1')).toBeInTheDocument();
+      expect(
+        screen.getByTestId('play-toggle').querySelector('svg'),
+      ).toHaveAttribute('data-icon', 'pause');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not auto-play when the drum chart cannot be parsed', async () => {
+    const view = setupSongView({
+      settings: { countIn: false, autoPlayPerform: true },
+    });
+
+    await view.loadSong(makeSong(), GUITAR_ONLY_CHART);
+
+    expect(screen.getByText('Chart parse failed')).toBeInTheDocument();
+    expect(view.startedSources()).toHaveLength(0);
+  });
+
+  it('does not start playback automatically by default when opening a song in perform mode', async () => {
+    const view = setupSongView({
+      settings: { countIn: false, autoPlayPerform: undefined },
+    });
+
+    await view.loadSong();
+
+    expect(view.startedSources()).toHaveLength(0);
+  });
+
+  it('starts the count-in automatically before the song when enabled', async () => {
+    vi.useFakeTimers();
+
+    try {
+      const view = setupSongView({
+        settings: { autoPlayPerform: true },
+      });
+
+      await view.loadSong();
+
+      expect(screen.getByText('1')).toBeInTheDocument();
+
+      const scheduled = view.audio.bufferSources.flatMap((s) => s.starts);
+
+      expect(
+        scheduled.some((start) => start.at === COUNT_IN_BEATS * BEAT_SECONDS),
+      ).toBe(true);
+
+      await view.completeCountIn();
+
+      expect(screen.queryByText('1')).not.toBeInTheDocument();
+      expect(view.startedSources().length).toBeGreaterThan(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not re-trigger auto-play after pausing', async () => {
+    const view = setupSongView({
+      settings: { countIn: false, autoPlayPerform: true },
+    });
+
+    await view.loadSong();
+
+    await waitFor(() => {
+      expect(view.startedSources().length).toBeGreaterThan(0);
+    });
+
+    view.clickPlay();
+    expect(view.audio.state).toBe('suspended');
+  });
+
+  it('does not auto-play in practice mode even when enabled', async () => {
+    const view = setupSongView({
+      route: '/song-1?gameMode=practice',
+      settings: { countIn: false, autoPlayPerform: true },
+    });
+
+    await view.loadSong();
+
+    expect(view.startedSources()).toHaveLength(0);
+  });
+
+  it('does not auto-play when toggled off in more settings and persists the preference', async () => {
+    const view = setupSongView({
+      settings: { countIn: false, autoPlayPerform: false },
+    });
+
+    await view.loadSong();
+
+    expect(view.startedSources()).toHaveLength(0);
+
+    view.openSettings();
+    view.openMoreSettings();
+    view.toggleSetting('auto-play-perform');
+
+    expect(localStorage.getItem('settings.autoPlayPerform')).toBe('true');
+    expect(view.startedSources()).toHaveLength(0);
+  });
+});
+
 describe('drumming and scoring', () => {
   it('persists a high score after a hit lands on a charted note', async () => {
     const view = setupSongView({

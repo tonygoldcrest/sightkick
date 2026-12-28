@@ -33,6 +33,7 @@ import { buildSheetPdfHtml } from '../../services/pdf-export';
 import { serializeMeasureToDsl } from '../../components/SheetMusic';
 import { AudioVolume } from '../../components/AudioVolume';
 import { GameMode } from '../../types';
+import { Engine } from '../../services/engine';
 import { resolveModePolicy } from '../../modes';
 
 export function SongView() {
@@ -47,6 +48,7 @@ export function SongView() {
     showReference,
     zoom,
     stemDirection,
+    autoPlayPerform,
   } = useSongViewSettings();
   const { noteColors } = useNoteColors();
   const { notification, message } = App.useApp();
@@ -54,6 +56,7 @@ export function SongView() {
   const [isScoreModalOpen, setIsScoreModalOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const exportPdfOffRef = useRef<(() => void) | undefined>(undefined);
+  const autoPlayedEngineRef = useRef<Engine | undefined>(undefined);
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const gameMode = useMemo<GameMode | undefined>(() => {
@@ -301,6 +304,34 @@ export function SongView() {
     }
   }, [setEngineMasterVolume, masterVolume, isReady]);
 
+  useEffect(() => {
+    if (
+      autoPlayedEngineRef.current === engine ||
+      isLoading ||
+      !chart ||
+      !parsedMidi ||
+      !engine ||
+      !isReady
+    ) {
+      return;
+    }
+
+    autoPlayedEngineRef.current = engine;
+
+    if (autoPlayPerform && gameMode !== 'practice') {
+      play();
+    }
+  }, [
+    autoPlayPerform,
+    gameMode,
+    isLoading,
+    chart,
+    parsedMidi,
+    engine,
+    isReady,
+    play,
+  ]);
+
   return (
     <Layout className="h-full pointer-events-auto">
       <ScoreSummary
@@ -328,7 +359,11 @@ export function SongView() {
 
         <Button
           type="primary"
-          icon={<FontAwesomeIcon icon={isPlaying ? faPause : faPlay} />}
+          icon={
+            <FontAwesomeIcon
+              icon={isPlaying || isCounting ? faPause : faPlay}
+            />
+          }
           loading={audioLoading}
           data-testid="play-toggle"
           onClick={() => {
