@@ -40,10 +40,13 @@ const REST_NOTE_CLASS = 'vf-note-rest';
 const REST_KEY = 'b/4';
 const COUNT_CLASS = 'vf-count';
 const COUNT_FONT_SIZE = 13;
-const COUNT_ROW_HEIGHT = 30;
+// Extra row height that makes room for counts. With stems up nothing hangs below
+// the stave, so they need less, and none in rows already tall enough for tempo.
+const COUNT_ROW_HEIGHT_STEMS_DOWN = 30;
+const COUNT_ROW_HEIGHT_STEMS_UP = 12;
 // How far below the bottom staff line counts sit, clear of downward stems.
 const COUNT_GAP_STEMS_DOWN = 64;
-const COUNT_GAP_STEMS_UP = 34;
+const COUNT_GAP_STEMS_UP = 28;
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const ACCENT_SCALE = Flow.NOTATION_FONT_SCALE;
 const ACCENT_SCALE_RIGHT = Flow.NOTATION_FONT_SCALE * 0.8;
@@ -64,9 +67,10 @@ export function renderMusic(
 
   container.replaceChildren();
 
+  const isTallRow = showBarNumbers || (stemDirection === 1 && showTempo);
   const lineHeight =
-    (showBarNumbers || (stemDirection === 1 && showTempo) ? 180 : 130) +
-    (showCounts ? COUNT_ROW_HEIGHT : 0);
+    (isTallRow ? 180 : 130) +
+    (showCounts ? countRowHeight(stemDirection, isTallRow) : 0);
   const renderData: RenderData[] = [];
   const widths = song.measures.map((measure) =>
     requiredMeasureWidth(measure, showTempo, stemDirection),
@@ -126,6 +130,17 @@ export function renderMusic(
   });
 
   return renderData;
+}
+
+function countRowHeight(
+  stemDirection: StemDirection,
+  isTallRow: boolean,
+): number {
+  if (stemDirection === -1) {
+    return COUNT_ROW_HEIGHT_STEMS_DOWN;
+  }
+
+  return isTallRow ? 0 : COUNT_ROW_HEIGHT_STEMS_UP;
 }
 
 export function packRows(widths: number[]): number[][] {

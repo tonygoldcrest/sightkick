@@ -4,6 +4,7 @@ import { Stave } from 'vexflow';
 import { packRows, renderMusic, TARGET_ROW_WIDTH } from './renderer';
 import { ChartParser } from './parser';
 import { Measure, Note, ParsedChart } from './types';
+import { StemDirection } from '../renderer/types';
 
 beforeAll(() => {
   (
@@ -510,5 +511,35 @@ describe('counts', () => {
       COLORS.stave,
     ]);
     expect(xs).toEqual([...xs].sort((a, b) => a - b));
+  });
+
+  it('adds less room for counts with stems up, and none to tall rows', () => {
+    const rowHeight = (
+      stemDirection: StemDirection,
+      showTempo: boolean,
+      showCounts: boolean,
+    ) => {
+      const div = container();
+
+      renderMusic(
+        div,
+        song([measure(quarters)]),
+        COLORS,
+        false,
+        false,
+        showTempo,
+        stemDirection,
+        showCounts,
+      );
+
+      return parseFloat((div.firstElementChild as HTMLElement).style.height);
+    };
+    const added = (stemDirection: StemDirection, showTempo: boolean) =>
+      rowHeight(stemDirection, showTempo, true) -
+      rowHeight(stemDirection, showTempo, false);
+
+    expect(added(1, false)).toBeGreaterThan(0);
+    expect(added(1, false)).toBeLessThan(added(-1, false));
+    expect(added(1, true)).toBe(0);
   });
 });

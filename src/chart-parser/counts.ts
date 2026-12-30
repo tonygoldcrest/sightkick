@@ -52,9 +52,9 @@ function tupletSpans(measure: Measure): TupletSpan[] {
 
 /**
  * The spoken count for each hit in a measure ("1 e & a", "1 trip let",
- * "1 trip let & trip let" for sextuplets), plus the number of every beat nothing is played on. Compound meters count each pulse
- * ("1 2 3 4 5 6"). Hits with no conventional syllable, such as 32nds and
- * quintuplets, are left out.
+ * "1 trip let & trip let" for sextuplets), plus the number of every beat nothing
+ * is played on. Compound meters count each pulse ("1 2 3 4 5 6"). Hits with no
+ * conventional syllable, such as 32nds and quintuplets, are left out.
  */
 export function getMeasureCounts(measure: Measure): Count[] {
   const [beats] = measure.timeSig;
