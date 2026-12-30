@@ -7,6 +7,7 @@ import { renderMusic } from '../../../chart-parser/renderer';
 import { RenderData } from '../../../chart-parser/types';
 import { Song } from '../../../types';
 import { SHEET_MUSIC_COLORS } from '../../constants';
+import { NoteColorsProvider } from '../../context/NoteColorsContext';
 import { StemDirection } from '../../types';
 
 const STORY_SONG = {
@@ -271,9 +272,11 @@ res=480 ts=4/4
 function SheetHarness({
   dsl,
   stemDirection,
+  enableColors,
 }: {
   dsl: string;
   stemDirection: StemDirection;
+  enableColors: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [renderData, setRenderData] = useState<RenderData[]>([]);
@@ -296,12 +299,12 @@ function SheetHarness({
         parser,
         SHEET_MUSIC_COLORS,
         false,
-        true,
+        enableColors,
         true,
         stemDirection,
       ),
     );
-  }, [parser, stemDirection]);
+  }, [parser, stemDirection, enableColors]);
 
   if (!parser) {
     return null;
@@ -313,7 +316,7 @@ function SheetHarness({
       songData={STORY_SONG}
       renderData={renderData}
       vexflowContainerRef={containerRef}
-      enableColors={true}
+      enableColors={enableColors}
       showReference={false}
       isDev={false}
       zoom={1}
@@ -325,13 +328,19 @@ function SheetHarness({
 function Sheet({
   dsl,
   stemDirection = -1,
+  enableColors = true,
 }: {
   dsl: string;
   stemDirection?: StemDirection;
+  enableColors?: boolean;
 }) {
   return (
     <div style={{ padding: 24, background: '#fff', overflow: 'auto' }}>
-      <SheetHarness dsl={dsl} stemDirection={stemDirection} />
+      <SheetHarness
+        dsl={dsl}
+        stemDirection={stemDirection}
+        enableColors={enableColors}
+      />
     </div>
   );
 }
@@ -342,13 +351,22 @@ const meta: Meta<typeof Sheet> = {
   args: {
     dsl: DSL,
     stemDirection: -1,
+    enableColors: true,
   },
   argTypes: {
     stemDirection: {
       control: { type: 'inline-radio', labels: { '-1': 'Down', '1': 'Up' } },
       options: [-1, 1],
     },
+    enableColors: { control: 'boolean' },
   },
+  decorators: [
+    (Story) => (
+      <NoteColorsProvider>
+        <Story />
+      </NoteColorsProvider>
+    ),
+  ],
 };
 
 export default meta;
