@@ -1,6 +1,7 @@
 import { ParsedChart, RenderData } from '../../../chart-parser/types';
 import { PlayheadStyle } from '../../types';
 import { getCursorX, getNoteSvg } from './cursor-geometry';
+import { CountHighlighter } from './count-highlighter';
 import {
   ActiveNote,
   GameRendererContext,
@@ -27,6 +28,7 @@ export class GameRenderer {
   private chart: ParsedChart | undefined;
   private renderData: RenderData[] = [];
   private playheadStyle: PlayheadStyle = 'Cursor';
+  private counts = new CountHighlighter();
   private cursorEl: HTMLElement | undefined;
   private cursorShown = false;
   private cursorHeight = -1;
@@ -47,6 +49,7 @@ export class GameRenderer {
     this.renderData = context.renderData;
 
     if (renderDataChanged) {
+      this.counts.setMusic(context.renderData);
       this.reset();
     }
   }
@@ -71,6 +74,7 @@ export class GameRenderer {
   render(chartTime: number, tick: number): void {
     this.syncMeasure(tick);
     this.syncActiveNote(tick);
+    this.counts.follow(tick);
     this.updateCursor(chartTime);
   }
 
@@ -101,6 +105,7 @@ export class GameRenderer {
   }
 
   reset(): void {
+    this.counts.reset();
     this.measureIdx = -1;
     this.activePos = undefined;
     this.coloredPos = undefined;

@@ -3,14 +3,13 @@ import { buildParsedChartFromDsl } from '../renderer/components/SheetMusic/helpe
 import { ChartParser } from './parser';
 import { getMeasureCounts } from './counts';
 
-/** Counts of the first measure; beats nothing is played on are bracketed. */
 function countsOf(header: string, ticks: number[]) {
   const chart = buildParsedChartFromDsl(
     [header, ...ticks.map((tick) => `${tick} snare`)].join('\n'),
   );
 
   return getMeasureCounts(new ChartParser(chart, false).measures[0])
-    .map(({ label, isHit }) => (isHit ? label : `(${label})`))
+    .map(({ label }) => label)
     .join(' ');
 }
 
@@ -26,10 +25,12 @@ describe('getMeasureCounts', () => {
     );
   });
 
-  it('labels a lone syncopated hit by its place in the beat', () => {
-    expect(countsOf('res=480 ts=4/4', [0, 840, 960, 1680])).toBe(
-      '1 (2) a 3 (4) &',
+  it('counts rests like notes, and every beat of a long one', () => {
+    expect(countsOf('res=480 ts=4/4', [0, 120, 360, 480])).toBe(
+      '1 e & a 2 3 4',
     );
+    expect(countsOf('res=480 ts=4/4', [240, 480])).toBe('1 & 2 3 4');
+    expect(countsOf('res=480 ts=4/4', [1440])).toBe('1 2 3 4');
   });
 
   it('counts eighth-note triplets', () => {
@@ -38,31 +39,58 @@ describe('getMeasureCounts', () => {
     );
   });
 
-  it('counts sextuplets and sixteenth triplets on half a beat', () => {
+  it('counts sextuplets and half-beat triplets', () => {
     expect(countsOf('res=480 ts=4/4', [...range(6, 80), 480])).toBe(
-      '1 trip let & trip let 2 (3) (4)',
+      '1 trip let & trip let 2 3 4',
     );
     expect(countsOf('res=480 ts=4/4', [0, 240, 320, 400, 480])).toBe(
-      '1 & trip let 2 (3) (4)',
+      '1 & trip let 2 3 4',
     );
   });
 
-  it('leaves quintuplets blank after the beat', () => {
-    expect(countsOf('res=480 ts=4/4', [...range(5, 96), 480])).toBe(
-      '1 2 (3) (4)',
+  it('counts tuplets by their own position, not by the beat', () => {
+    expect(countsOf('res=480 ts=4/4', [...range(3, 40), 120, 240, 360])).toBe(
+      '1 trip let e & a 2 3 4',
     );
+    expect(
+      countsOf('res=480 ts=4/4', [0, 240, 280, 320, 360, 400, 440, 480]),
+    ).toBe('1 & trip let & trip let 2 3 4');
+  });
+
+  it('leaves quintuplets blank after the first note', () => {
+    expect(countsOf('res=480 ts=4/4', [...range(5, 96), 480])).toBe('1 2 3 4');
   });
 
   it('leaves 32nds between the sixteenths blank', () => {
     expect(countsOf('res=480 ts=4/4', [...range(8, 60), 480])).toBe(
-      '1 e & a 2 (3) (4)',
+      '1 e & a 2 3 4',
     );
   });
 
-  it('counts every pulse of a compound meter', () => {
-    expect(countsOf('res=480 ts=6/8', range(6, 240))).toBe('1 2 3 4 5 6');
-    expect(countsOf('res=480 ts=6/8', [0, 120, 720])).toBe(
-      '1 & (2) (3) 4 (5) (6)',
+  it('counts compound meters in dotted beats', () => {
+    expect(countsOf('res=480 ts=6/8', range(6, 240))).toBe(
+      '1 trip let 2 trip let',
+    );
+    expect(countsOf('res=480 ts=9/8', range(9, 240))).toBe(
+      '1 trip let 2 trip let 3 trip let',
+    );
+    expect(countsOf('res=480 ts=12/8', range(4, 720))).toBe('1 2 3 4');
+  });
+
+  it('counts compound sixteenths, and leaves the 32nds between blank', () => {
+    expect(countsOf('res=480 ts=6/8', range(12, 120))).toBe(
+      '1 & trip & let & 2 & trip & let &',
+    );
+    expect(countsOf('res=480 ts=6/8', range(24, 60))).toBe(
+      '1 & trip & let & 2 & trip & let &',
+    );
+  });
+
+  it('counts dotted eighths and sixteenths across a compound beat', () => {
+    expect(countsOf('res=480 ts=6/8', range(8, 180))).toBe('1 e & a 2 e & a');
+    expect(countsOf('res=480 ts=6/8', range(4, 360))).toBe('1 & 2 &');
+    expect(countsOf('res=480 ts=6/8', [...range(4, 180), 720, 960, 1200])).toBe(
+      '1 e & a 2 trip let',
     );
   });
 

@@ -28,6 +28,10 @@ export const HIT_CLASS = 'vf-note-hit';
 
 export const MISSED_CLASS = 'vf-note-missed';
 
+export const COUNT_ACTIVE_CLASS = 'vf-count-active';
+
+export const COUNT_PAST_CLASS = 'vf-count-past';
+
 export const LOOKAHEAD_SECONDS = 0.2;
 
 export const COUNT_IN_MIN_VOLUME = 0.7;

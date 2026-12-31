@@ -143,7 +143,12 @@
   stroke: none;
 }
 
-.vf-note-active {
+.vf-count-past {
+  fill: #a09890;
+}
+
+.vf-note-active,
+.vf-count-active {
   transform-box: fill-box;
   transform-origin: center;
   animation: sk-note-pulse 0.7s ease-in-out infinite;

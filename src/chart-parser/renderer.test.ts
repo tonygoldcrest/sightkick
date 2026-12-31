@@ -494,7 +494,7 @@ describe('counts', () => {
     });
   });
 
-  it('mutes the beats nothing is played on and keeps them in order', () => {
+  it('spreads the beats of a long rest, looking the same as the others', () => {
     const { texts } = draw(
       [
         note({ tick: 0, duration: 'h' }),
@@ -504,13 +504,34 @@ describe('counts', () => {
     );
     const xs = texts.map((text) => Number(text.getAttribute('x')));
 
-    expect(texts.map((text) => text.getAttribute('fill'))).toEqual([
-      COLORS.note,
-      COLORS.stave,
-      COLORS.stave,
-      COLORS.stave,
-    ]);
+    expect(texts.map((text) => text.textContent)).toEqual(['1', '2', '3', '4']);
+    expect(new Set(texts.map((text) => text.getAttribute('fill'))).size).toBe(
+      1,
+    );
     expect(xs).toEqual([...xs].sort((a, b) => a - b));
+  });
+
+  it('starts a bar of rest where its first note would be', () => {
+    const firstX = (notes: Note[]) =>
+      Number(draw(notes, true).texts[0].getAttribute('x'));
+    const rest = note({
+      tick: 0,
+      duration: 'w',
+      isRest: true,
+      notes: ['b/4'],
+    });
+
+    expect(Math.abs(firstX([rest]) - firstX(quarters))).toBeLessThan(2);
+  });
+
+  it('returns each count drawn', () => {
+    const { data, texts } = draw(quarters, true);
+
+    expect(data.counts?.map(({ element }) => element)).toEqual(texts);
+    expect(data.counts?.map(({ tick }) => tick)).toEqual(
+      quarters.map(({ tick }) => tick),
+    );
+    expect(draw(quarters).data.counts).toBeUndefined();
   });
 
   it('adds less room for counts with stems up, and none to tall rows', () => {

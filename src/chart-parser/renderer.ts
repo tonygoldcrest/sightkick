@@ -19,7 +19,7 @@ import {
   Flow,
 } from 'vexflow';
 import { ChartParser } from './parser';
-import { Measure, RenderData } from './types';
+import { Measure, RenderData, RenderedCount } from './types';
 import { KEY_TO_ELEMENT } from './constants';
 import { getMeasureCounts } from './counts';
 import { StemDirection } from '../renderer/types';
@@ -40,11 +40,9 @@ const REST_NOTE_CLASS = 'vf-note-rest';
 const REST_KEY = 'b/4';
 const COUNT_CLASS = 'vf-count';
 const COUNT_FONT_SIZE = 13;
-// Extra row height that makes room for counts. With stems up nothing hangs below
-// the stave, so they need less, and none in rows already tall enough for tempo.
+const FIRST_NOTE_OFFSET = 18;
 const COUNT_ROW_HEIGHT_STEMS_DOWN = 30;
 const COUNT_ROW_HEIGHT_STEMS_UP = 12;
-// How far below the bottom staff line counts sit, clear of downward stems.
 const COUNT_GAP_STEMS_DOWN = 64;
 const COUNT_GAP_STEMS_UP = 28;
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
@@ -108,7 +106,7 @@ export function renderMusic(
     rowIndices.forEach((index) => {
       const measure = song.measures[index];
       const measureWidth = widths[index] * scale;
-      const { stave, renderedNotes } = renderMeasure(
+      const { stave, renderedNotes, counts } = renderMeasure(
         context,
         measure,
         index,
@@ -124,7 +122,7 @@ export function renderMusic(
         showCounts,
       );
 
-      renderData[index] = { measure, stave, renderedNotes, yOffset };
+      renderData[index] = { measure, stave, renderedNotes, counts, yOffset };
       x += measureWidth;
     });
   });
@@ -447,10 +445,6 @@ function drawAccents(
   context.restore();
 }
 
-/**
- * Where each count goes: under its note, or for a beat inside a longer note or
- * rest, proportionally between the symbols on either side.
- */
 function countPositioner(
   stave: Stave,
   measure: Measure,
@@ -458,7 +452,12 @@ function countPositioner(
 ) {
   const isMeasureRest = measure.notes.every((note) => note.isRest);
   const anchors = isMeasureRest
-    ? [{ tick: measure.startTick, x: stave.getNoteStartX() }]
+    ? [
+        {
+          tick: measure.startTick,
+          x: stave.getNoteStartX() + FIRST_NOTE_OFFSET,
+        },
+      ]
     : staveNotes.map((staveNote, index) => ({
         tick: measure.notes[index].tick,
         x: (staveNote.getNoteHeadBeginX() + staveNote.getNoteHeadEndX()) / 2,
@@ -493,14 +492,13 @@ function drawCounts(
   staveNotes: StaveNote[],
   colors: SheetMusicColors,
   stemDirection: StemDirection,
-) {
+): RenderedCount[] {
   const y =
     stave.getYForLine(stave.getNumLines() - 1) +
     (stemDirection === 1 ? COUNT_GAP_STEMS_UP : COUNT_GAP_STEMS_DOWN);
   const xAt = countPositioner(stave, measure, staveNotes);
   const group = context.openGroup('counts') as SVGGElement;
-
-  getMeasureCounts(measure).forEach(({ tick, label, isHit }) => {
+  const counts = getMeasureCounts(measure).map(({ tick, label }) => {
     const text = document.createElementNS(SVG_NAMESPACE, 'text');
 
     text.textContent = label;
@@ -510,13 +508,17 @@ function drawCounts(
     text.setAttribute('text-anchor', 'middle');
     text.setAttribute('font-family', 'sans-serif');
     text.setAttribute('font-size', `${COUNT_FONT_SIZE}`);
-    text.setAttribute('font-weight', isHit ? 'bold' : 'normal');
-    text.setAttribute('fill', isHit ? colors.note : colors.stave);
+    text.setAttribute('font-weight', 'bold');
+    text.setAttribute('fill', colors.note);
     text.setAttribute('stroke', 'none');
     group.appendChild(text);
+
+    return { tick, element: text };
   });
 
   context.closeGroup();
+
+  return counts;
 }
 
 function renderMeasure(
@@ -596,10 +598,9 @@ function renderMeasure(
     stemDirection,
   );
 
-  if (showCounts) {
-    drawCounts(context, stave, measure, staveNotes, colors, stemDirection);
-  }
-
+  const counts = showCounts
+    ? drawCounts(context, stave, measure, staveNotes, colors, stemDirection)
+    : undefined;
   const renderedNotes = staveNotes.map((staveNote, i) => ({
     tick: measure.notes[i].tick,
     note: staveNote,
@@ -607,5 +608,5 @@ function renderMeasure(
     ghosts: measure.notes[i].ghosts,
   }));
 
-  return { stave, renderedNotes };
+  return { stave, renderedNotes, counts };
 }

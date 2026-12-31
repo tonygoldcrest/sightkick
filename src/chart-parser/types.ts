@@ -42,9 +42,15 @@ export interface RenderData {
   measure: Measure;
   renderedNotes: RenderedNote[];
   yOffset: number;
+  counts?: RenderedCount[];
 }
 
 export type ParsedChart = ReturnType<typeof parseChartFile>;
+
+export interface RenderedCount {
+  tick: number;
+  element: SVGElement;
+}
 
 export interface RenderedNote {
   tick: number;
