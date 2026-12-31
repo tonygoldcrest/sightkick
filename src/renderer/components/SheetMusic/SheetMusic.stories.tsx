@@ -7,6 +7,7 @@ import { renderMusic } from '../../../chart-parser/renderer';
 import { RenderData } from '../../../chart-parser/types';
 import { Song } from '../../../types';
 import { SHEET_MUSIC_COLORS } from '../../constants';
+import { NoteColorsProvider } from '../../context/NoteColorsContext';
 import { StemDirection } from '../../types';
 
 const STORY_SONG = {
@@ -363,10 +364,12 @@ function SheetHarness({
   dsl,
   stemDirection,
   showCounts,
+  enableColors,
 }: {
   dsl: string;
   stemDirection: StemDirection;
   showCounts: boolean;
+  enableColors: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [renderData, setRenderData] = useState<RenderData[]>([]);
@@ -389,13 +392,13 @@ function SheetHarness({
         parser,
         SHEET_MUSIC_COLORS,
         false,
-        true,
+        enableColors,
         true,
         stemDirection,
         showCounts,
       ),
     );
-  }, [parser, stemDirection, showCounts]);
+  }, [parser, stemDirection, showCounts, enableColors]);
 
   if (!parser) {
     return null;
@@ -407,7 +410,7 @@ function SheetHarness({
       songData={STORY_SONG}
       renderData={renderData}
       vexflowContainerRef={containerRef}
-      enableColors={true}
+      enableColors={enableColors}
       showReference={false}
       isDev={false}
       zoom={1}
@@ -420,10 +423,12 @@ function Sheet({
   dsl,
   stemDirection = -1,
   showCounts = true,
+  enableColors = true,
 }: {
   dsl: string;
   stemDirection?: StemDirection;
   showCounts?: boolean;
+  enableColors?: boolean;
 }) {
   return (
     <div style={{ padding: 24, background: '#fff', overflow: 'auto' }}>
@@ -431,6 +436,7 @@ function Sheet({
         dsl={dsl}
         stemDirection={stemDirection}
         showCounts={showCounts}
+        enableColors={enableColors}
       />
     </div>
   );
@@ -443,13 +449,22 @@ const meta: Meta<typeof Sheet> = {
     dsl: DSL,
     stemDirection: -1,
     showCounts: true,
+    enableColors: true,
   },
   argTypes: {
     stemDirection: {
       control: { type: 'inline-radio', labels: { '-1': 'Down', '1': 'Up' } },
       options: [-1, 1],
     },
+    enableColors: { control: 'boolean' },
   },
+  decorators: [
+    (Story) => (
+      <NoteColorsProvider>
+        <Story />
+      </NoteColorsProvider>
+    ),
+  ],
 };
 
 export default meta;

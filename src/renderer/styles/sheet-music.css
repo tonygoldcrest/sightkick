@@ -135,11 +135,10 @@
 }
 
 .vf-note-rest path,
-.vf-note-uncolored path,
 .vf-note-pop path,
-.vf-note-miss path,
+.vf-note-miss:not(.vf-note-uncolored) path,
 .vf-note-hit path,
-.vf-note-missed path {
+.vf-note-missed:not(.vf-note-uncolored) path {
   stroke: none;
 }
 
