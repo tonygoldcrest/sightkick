@@ -4,6 +4,7 @@ import { Stave } from 'vexflow';
 import { packRows, renderMusic, TARGET_ROW_WIDTH } from './renderer';
 import { ChartParser } from './parser';
 import { Measure, Note, ParsedChart } from './types';
+import { StemDirection } from '../renderer/types';
 
 beforeAll(() => {
   (
@@ -456,5 +457,110 @@ describe('packRows', () => {
 
   it('breaks on the two-measure cap before the width limit', () => {
     expect(packRows([100, 100, 100])).toEqual([[0, 1], [2]]);
+  });
+});
+
+describe('counts', () => {
+  const draw = (notes: Note[], showCounts?: boolean) => {
+    const div = container();
+    const [data] = renderMusic(
+      div,
+      song([measure(notes)]),
+      COLORS,
+      false,
+      false,
+      false,
+      -1,
+      showCounts,
+    );
+
+    return { data, texts: Array.from(div.querySelectorAll('.vf-count')) };
+  };
+
+  it('draws none unless asked', () => {
+    expect(draw(quarters).texts).toHaveLength(0);
+  });
+
+  it('writes each count centered under its note', () => {
+    const { data, texts } = draw(quarters, true);
+
+    expect(texts.map((text) => text.textContent)).toEqual(['1', '2', '3', '4']);
+    texts.forEach((text, index) => {
+      const { note: staveNote } = data.renderedNotes[index];
+
+      expect(Number(text.getAttribute('x'))).toBeCloseTo(
+        (staveNote.getNoteHeadBeginX() + staveNote.getNoteHeadEndX()) / 2,
+      );
+    });
+  });
+
+  it('spreads the beats of a long rest, looking the same as the others', () => {
+    const { texts } = draw(
+      [
+        note({ tick: 0, duration: 'h' }),
+        note({ tick: 384, duration: 'h', isRest: true, notes: ['b/4'] }),
+      ],
+      true,
+    );
+    const xs = texts.map((text) => Number(text.getAttribute('x')));
+
+    expect(texts.map((text) => text.textContent)).toEqual(['1', '2', '3', '4']);
+    expect(new Set(texts.map((text) => text.getAttribute('fill'))).size).toBe(
+      1,
+    );
+    expect(xs).toEqual([...xs].sort((a, b) => a - b));
+  });
+
+  it('starts a bar of rest where its first note would be', () => {
+    const firstX = (notes: Note[]) =>
+      Number(draw(notes, true).texts[0].getAttribute('x'));
+    const rest = note({
+      tick: 0,
+      duration: 'w',
+      isRest: true,
+      notes: ['b/4'],
+    });
+
+    expect(Math.abs(firstX([rest]) - firstX(quarters))).toBeLessThan(2);
+  });
+
+  it('returns each count drawn', () => {
+    const { data, texts } = draw(quarters, true);
+
+    expect(data.counts?.map(({ element }) => element)).toEqual(texts);
+    expect(data.counts?.map(({ tick }) => tick)).toEqual(
+      quarters.map(({ tick }) => tick),
+    );
+    expect(draw(quarters).data.counts).toBeUndefined();
+  });
+
+  it('adds less room for counts with stems up, and none to tall rows', () => {
+    const rowHeight = (
+      stemDirection: StemDirection,
+      showTempo: boolean,
+      showCounts: boolean,
+    ) => {
+      const div = container();
+
+      renderMusic(
+        div,
+        song([measure(quarters)]),
+        COLORS,
+        false,
+        false,
+        showTempo,
+        stemDirection,
+        showCounts,
+      );
+
+      return parseFloat((div.firstElementChild as HTMLElement).style.height);
+    };
+    const added = (stemDirection: StemDirection, showTempo: boolean) =>
+      rowHeight(stemDirection, showTempo, true) -
+      rowHeight(stemDirection, showTempo, false);
+
+    expect(added(1, false)).toBeGreaterThan(0);
+    expect(added(1, false)).toBeLessThan(added(-1, false));
+    expect(added(1, true)).toBe(0);
   });
 });

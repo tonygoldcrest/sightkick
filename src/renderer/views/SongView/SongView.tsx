@@ -44,6 +44,7 @@ export function SongView() {
     enableColors,
     showBarNumbers,
     showTempo,
+    showCounts,
     countIn,
     showReference,
     zoom,
@@ -76,6 +77,7 @@ export function SongView() {
     enableColors,
     showTempo,
     stemDirection,
+    showCounts,
   });
   const measures = useMemo(
     () => renderData.map((rd) => rd.measure),

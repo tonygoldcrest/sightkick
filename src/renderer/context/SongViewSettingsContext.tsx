@@ -17,6 +17,8 @@ interface SongViewSettingsValue {
   setShowBarNumbers: (v: boolean) => void;
   showTempo: boolean;
   setShowTempo: (v: boolean) => void;
+  showCounts: boolean;
+  setShowCounts: (v: boolean) => void;
   showReference: boolean;
   setShowReference: (v: boolean) => void;
   countIn: boolean;
@@ -51,6 +53,10 @@ export function SongViewSettingsProvider({
     false,
   );
   const [showTempo, setShowTempo] = usePersisted('settings.showTempo', false);
+  const [showCounts, setShowCounts] = usePersisted(
+    'settings.showCounts',
+    false,
+  );
   const [showReference, setShowReference] = usePersisted(
     'settings.showReference',
     true,
@@ -82,6 +88,8 @@ export function SongViewSettingsProvider({
       setShowBarNumbers,
       showTempo,
       setShowTempo,
+      showCounts,
+      setShowCounts,
       showReference,
       setShowReference,
       countIn,
@@ -102,6 +110,8 @@ export function SongViewSettingsProvider({
       setShowBarNumbers,
       showTempo,
       setShowTempo,
+      showCounts,
+      setShowCounts,
       showReference,
       setShowReference,
       countIn,

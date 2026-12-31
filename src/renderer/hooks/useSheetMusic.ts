@@ -18,6 +18,7 @@ interface UseSheetMusicParams {
   enableColors: boolean;
   showTempo: boolean;
   stemDirection: StemDirection;
+  showCounts: boolean;
 }
 
 interface UseSheetMusicResult {
@@ -38,6 +39,7 @@ export function useSheetMusic({
   enableColors,
   showTempo,
   stemDirection,
+  showCounts,
 }: UseSheetMusicParams): UseSheetMusicResult {
   const { notification } = App.useApp();
   const vexflowContainerRef = useRef<HTMLDivElement>(null);
@@ -89,9 +91,17 @@ export function useSheetMusic({
         enableColors,
         showTempo,
         stemDirection,
+        showCounts,
       ),
     );
-  }, [parsedMidi, showBarNumbers, enableColors, showTempo, stemDirection]);
+  }, [
+    parsedMidi,
+    showBarNumbers,
+    enableColors,
+    showTempo,
+    stemDirection,
+    showCounts,
+  ]);
 
   return {
     chart,
